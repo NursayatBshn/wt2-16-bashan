@@ -34,7 +34,7 @@ const server = http.createServer(async (req, res) => {
   const start = Date.now();
   res.on("finish", () => {
     console.log(
-      `${req.method} ${req.url} -> ${res.statusCode} (${Date.now() - start}ms)`,
+      `${new Date().toISOString()} ${req.method} ${req.url} ${res.statusCode} ${Date.now() - start}ms`,
     );
   });
 
@@ -117,6 +117,15 @@ const server = http.createServer(async (req, res) => {
 
       const result = calculateTempo(validation.values);
       await appendHistory({ input: validation.values, result });
+      const history = await readHistory();
+      const recentItems = history
+        .slice(-10)
+        .reverse()
+        .map(
+          (item) =>
+            `<li>${item.input.bpm} BPM, ${item.input.timeSignature}, ${item.input.bars} bars → ${item.result.msPerBeat} ms/beat, total ${item.result.totalLengthSec} s</li>`,
+        )
+        .join("");
 
       const html = renderLayout(
         "Calculation Result",
@@ -129,6 +138,8 @@ const server = http.createServer(async (req, res) => {
           <p><strong>Bar length:</strong> ${result.barLengthSec} s</p>
           <p><strong>Total length:</strong> ${result.totalLengthSec} s</p>
         </div>
+        <h2>Last 10 Calculations</h2>
+        <div class="card"><ul>${recentItems}</ul></div>
         <nav class="links"><a href="/">Calculate again</a></nav>
       `,
       );
