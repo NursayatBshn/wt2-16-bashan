@@ -1,3 +1,5 @@
 node_modules/
 .env
-data/
+uploads/
+data/history.json
+data/*.tmp.json

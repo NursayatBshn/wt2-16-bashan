@@ -1,13 +1,20 @@
 {
   "name": "wt2-16-bashan",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Music Library and Playlists web application with Express 5 (Variant 16)",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test"
   },
   "keywords": [],
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
 }
