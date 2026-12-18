@@ -1,0 +1,122 @@
+[
+  {
+    "id": "a1b2c3d4-1111-4000-8000-000000000001",
+    "title": "Midnight Coding Session",
+    "artist": "Nursayat Bashan (253646)",
+    "album": "WT2 Variant 16 Sessions",
+    "durationSec": 214,
+    "genre": "Electronic",
+    "bpm": 120,
+    "releaseYear": 2026,
+    "createdAt": "2026-09-10T10:00:00.000Z",
+    "updatedAt": "2026-09-10T10:00:00.000Z"
+  },
+  {
+    "id": "a1b2c3d4-2222-4000-8000-000000000002",
+    "title": "Strobe",
+    "artist": "deadmau5",
+    "album": "For Lack of a Better Name",
+    "durationSec": 637,
+    "genre": "Electronic",
+    "bpm": 128,
+    "releaseYear": 2009,
+    "createdAt": "2026-09-11T12:15:00.000Z",
+    "updatedAt": "2026-09-11T12:15:00.000Z"
+  },
+  {
+    "id": "a1b2c3d4-3333-4000-8000-000000000003",
+    "title": "Veridis Quo",
+    "artist": "Daft Punk",
+    "album": "Discovery",
+    "durationSec": 345,
+    "genre": "Electronic",
+    "bpm": 110,
+    "releaseYear": 2001,
+    "createdAt": "2026-09-12T09:30:00.000Z",
+    "updatedAt": "2026-09-12T09:30:00.000Z"
+  },
+  {
+    "id": "a1b2c3d4-4444-4000-8000-000000000004",
+    "title": "Time",
+    "artist": "Pink Floyd",
+    "album": "The Dark Side of the Moon",
+    "durationSec": 413,
+    "genre": "Rock",
+    "bpm": 120,
+    "releaseYear": 1973,
+    "createdAt": "2026-09-13T14:20:00.000Z",
+    "updatedAt": "2026-09-13T14:20:00.000Z"
+  },
+  {
+    "id": "a1b2c3d4-5555-4000-8000-000000000005",
+    "title": "Blinding Lights",
+    "artist": "The Weeknd",
+    "album": "After Hours",
+    "durationSec": 200,
+    "genre": "Pop",
+    "bpm": 171,
+    "releaseYear": 2019,
+    "createdAt": "2026-09-14T16:45:00.000Z",
+    "updatedAt": "2026-09-14T16:45:00.000Z"
+  },
+  {
+    "id": "a1b2c3d4-6666-4000-8000-000000000006",
+    "title": "N.Y. State of Mind",
+    "artist": "Nas",
+    "album": "Illmatic",
+    "durationSec": 294,
+    "genre": "Hip-Hop",
+    "bpm": 84,
+    "releaseYear": 1994,
+    "createdAt": "2026-09-15T11:10:00.000Z",
+    "updatedAt": "2026-09-15T11:10:00.000Z"
+  },
+  {
+    "id": "a1b2c3d4-7777-4000-8000-000000000007",
+    "title": "So What",
+    "artist": "Miles Davis",
+    "album": "Kind of Blue",
+    "durationSec": 562,
+    "genre": "Jazz",
+    "bpm": 136,
+    "releaseYear": 1959,
+    "createdAt": "2026-09-16T18:05:00.000Z",
+    "updatedAt": "2026-09-16T18:05:00.000Z"
+  },
+  {
+    "id": "a1b2c3d4-8888-4000-8000-000000000008",
+    "title": "Clair de Lune",
+    "artist": "Claude Debussy",
+    "album": "Suite bergamasque",
+    "durationSec": 304,
+    "genre": "Classical",
+    "bpm": null,
+    "releaseYear": 1905,
+    "createdAt": "2026-09-17T08:40:00.000Z",
+    "updatedAt": "2026-09-17T08:40:00.000Z"
+  },
+  {
+    "id": "a1b2c3d4-9999-4000-8000-000000000009",
+    "title": "Do I Wanna Know?",
+    "artist": "Arctic Monkeys",
+    "album": "AM",
+    "durationSec": 272,
+    "genre": "Indie",
+    "bpm": 85,
+    "releaseYear": 2013,
+    "createdAt": "2026-09-18T19:00:00.000Z",
+    "updatedAt": "2026-09-18T19:00:00.000Z"
+  },
+  {
+    "id": "a1b2c3d4-aaaa-4000-8000-000000000010",
+    "title": "Redbone",
+    "artist": "Childish Gambino",
+    "album": "Awaken, My Love!",
+    "durationSec": 327,
+    "genre": "R&B",
+    "bpm": null,
+    "releaseYear": 2016,
+    "createdAt": "2026-09-19T20:30:00.000Z",
+    "updatedAt": "2026-09-19T20:30:00.000Z"
+  }
+]

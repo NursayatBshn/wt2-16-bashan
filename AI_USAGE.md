@@ -1,4 +1,4 @@
-# AI Usage Declaration — Assignment 1 (A1)
+# AI Usage Declaration — Assignment 2 (A2)
 
 **Student:** Bashan Nursayat (253646)  
 **Variant:** 16 — Music Library and Playlists
@@ -7,12 +7,12 @@
 - **Antigravity**
 
 ## How AI Assisted
-AI was used strictly as a **tutor and learning assistant** to help me understand Node.js and backend development concepts:
-- Explained Node.js fundamentals (ES Modules, pure functions, `fs/promises`, promise queues, HTTP streams, status codes, and `node:test`).
-- Guided me on best practices for project structure and how to organize modules cleanly.
-- Helped me understand error messages when debugging unit tests.
+AI was used as an **engineering assistant and tutor** during the migration from A1 (`node:http`) to Express 5 MVC architecture:
+- Explained Express 5 middleware ordering, automatic async error forwarding, and read-only `req.query` behavior.
+- Helped structure the clean separation between `routes/`, `controllers/`, `services/`, `models/`, and `middlewares/`.
+- Assisted with writing integration test patterns using `node:test` and `supertest`, as well as EJS escaping verification.
 
 ## What I Did Myself
-- I implemented the entire application myself step by step (`server.js`, `lib/calculator.js`, `lib/validate.js`, `lib/storage.js`, `lib/http-utils.js`, `public/`, and `tests/calculator.test.js`).
-- I set up the Git repository, branches (`a1` → `main`), `package.json`, `.gitignore`, and `.env.example`.
-- I wrote and fixed the unit tests, verified everything with `npm test`, tested all routes and UI manually, took screenshots, and finalized `README.md`.
+- Defined the Variant 16 `Track` schema, seed catalog (`data/tracks.json` with personal record), and duplicate-track conflict business rule (`409 Conflict`).
+- Organized the `a2` branch with incremental commits, implemented and verified all routes, EJS views, CSS styles, and custom middlewares.
+- Ran `npm test` (all A1 and A2 tests), captured screenshots verifying filters, validation errors, details, 404, and `<script>alert(1)</script>` XSS escaping, and finalized `README.md` and PR merge (`a2-final`).

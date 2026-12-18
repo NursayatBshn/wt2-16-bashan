@@ -1,0 +1,24 @@
+<%- include("partials/header") %>
+
+<section class="card error-page">
+  <span class="badge badge-danger">HTTP <%= status %></span>
+  <h1><%= title %></h1>
+  <p><%= message %></p>
+
+  <% if (details && Object.keys(details).length > 0) { %>
+    <div class="error-box">
+      <ul>
+        <% for (const [field, msg] of Object.entries(details)) { %>
+          <li><strong><%= field %>:</strong> <%= msg %></li>
+        <% } %>
+      </ul>
+    </div>
+  <% } %>
+
+  <div class="actions">
+    <a class="btn btn-primary" href="/tracks">Go to Tracks</a>
+    <a class="btn btn-secondary" href="/">Home</a>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

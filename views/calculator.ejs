@@ -1,0 +1,113 @@
+<%- include("partials/header") %>
+
+<section class="page-head">
+  <div>
+    <h1>Tempo &amp; Delay Calculator</h1>
+    <p class="subtitle">Variant 16 · Music Library and Playlists</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="/tracks">Back to Tracks</a>
+  </div>
+</section>
+
+<% if (errors && Object.keys(errors).length > 0) { %>
+  <div class="error-box" role="alert">
+    <strong>Please fix the following errors:</strong>
+    <ul>
+      <% for (const msg of Object.values(errors)) { %>
+        <li><%= msg %></li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>
+
+<form action="/calculator" method="GET" class="card form-card">
+  <div class="form-field">
+    <label for="calc-bpm">BPM (40–240)</label>
+    <input
+      id="calc-bpm"
+      type="number"
+      name="bpm"
+      min="40"
+      max="240"
+      step="any"
+      value="<%= values.bpm ?? '' %>"
+      required
+    />
+    <% if (errors.bpm) { %>
+      <span class="field-error"><%= errors.bpm %></span>
+    <% } %>
+  </div>
+
+  <div class="form-field">
+    <label for="calc-time-signature">Time Signature</label>
+    <select id="calc-time-signature" name="timeSignature" required>
+      <option value="4/4" <%= values.timeSignature === "4/4" ? "selected" : "" %>>4/4</option>
+      <option value="3/4" <%= values.timeSignature === "3/4" ? "selected" : "" %>>3/4</option>
+      <option value="6/8" <%= values.timeSignature === "6/8" ? "selected" : "" %>>6/8</option>
+    </select>
+    <% if (errors.timeSignature) { %>
+      <span class="field-error"><%= errors.timeSignature %></span>
+    <% } %>
+  </div>
+
+  <div class="form-field">
+    <label for="calc-bars">Bars (≥ 1)</label>
+    <input
+      id="calc-bars"
+      type="number"
+      name="bars"
+      min="1"
+      step="1"
+      value="<%= values.bars ?? '' %>"
+      required
+    />
+    <% if (errors.bars) { %>
+      <span class="field-error"><%= errors.bars %></span>
+    <% } %>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Calculate</button>
+    <a class="btn btn-secondary" href="/calculator">Reset</a>
+  </div>
+</form>
+
+<% if (result) { %>
+  <section class="card result-card">
+    <h2>Calculation Result</h2>
+    <dl class="details-list">
+      <dt>Input</dt>
+      <dd><%= values.bpm %> BPM · <%= values.timeSignature %> · <%= values.bars %> bars</dd>
+
+      <dt>Milliseconds per Beat</dt>
+      <dd><%= result.msPerBeat %> ms</dd>
+
+      <dt>Quarter Delay (1/4)</dt>
+      <dd><%= result.delaysMs.quarter %> ms</dd>
+
+      <dt>Eighth Delay (1/8)</dt>
+      <dd><%= result.delaysMs.eighth %> ms</dd>
+
+      <dt>Sixteenth Delay (1/16)</dt>
+      <dd><%= result.delaysMs.sixteenth %> ms</dd>
+
+      <dt>Dotted Eighth Delay (1/8.)</dt>
+      <dd><%= result.delaysMs.dottedEighth %> ms</dd>
+
+      <dt>Bar Length</dt>
+      <dd><%= result.barLengthSec %> s</dd>
+
+      <dt>Total Length</dt>
+      <dd><%= result.totalLengthSec %> s</dd>
+    </dl>
+    <p class="muted">
+      JSON endpoint:
+      <a href="/api/calculate?bpm=<%= encodeURIComponent(values.bpm) %>&amp;timeSignature=<%= encodeURIComponent(values.timeSignature) %>&amp;bars=<%= encodeURIComponent(values.bars) %>">
+        /api/calculate
+      </a>
+    </p>
+  </section>
+<% } %>
+
+<%- include("partials/footer") %>

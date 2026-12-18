@@ -1,0 +1,166 @@
+<%- include("../partials/header") %>
+
+<%
+  function buildPageUrl(targetPage) {
+    const params = new URLSearchParams();
+    if (filters.q) params.set("q", filters.q);
+    if (filters.genre) params.set("genre", filters.genre);
+    if (filters.sort) params.set("sort", filters.sort);
+    if (filters.order) params.set("order", filters.order);
+    if (filters.limit) params.set("limit", String(filters.limit));
+    params.set("page", String(targetPage));
+    return "/tracks?" + params.toString();
+  }
+
+  const SORT_LABELS = {
+    title: "Title",
+    artist: "Artist",
+    durationSec: "Duration",
+    releaseYear: "Release Year",
+    bpm: "BPM",
+    createdAt: "Created Date",
+  };
+%>
+
+<section class="page-head">
+  <div>
+    <h1>Tracks Library</h1>
+    <p class="subtitle">
+      Showing <%= tracks.length %> of <%= pagination.totalItems %> track<%= pagination.totalItems === 1 ? "" : "s" %>
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="/tracks/new">+ Add Track</a>
+  </div>
+</section>
+
+<% if (flashMessage) { %>
+  <div class="flash-box" role="status"><%= flashMessage %></div>
+<% } %>
+
+<form action="/tracks" method="GET" class="card filter-form">
+  <div class="filter-grid">
+    <div class="form-field">
+      <label for="filter-q">Search</label>
+      <input
+        id="filter-q"
+        type="search"
+        name="q"
+        value="<%= filters.q %>"
+        placeholder="Title, artist, or album..."
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="filter-genre">Genre</label>
+      <select id="filter-genre" name="genre">
+        <option value="">All genres</option>
+        <% for (const g of genres) { %>
+          <option value="<%= g %>" <%= filters.genre === g ? "selected" : "" %>><%= g %></option>
+        <% } %>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="filter-sort">Sort by</label>
+      <select id="filter-sort" name="sort">
+        <option value="">Default (Newest)</option>
+        <% for (const field of sortFields) { %>
+          <option value="<%= field %>" <%= filters.sort === field ? "selected" : "" %>>
+            <%= SORT_LABELS[field] || field %>
+          </option>
+        <% } %>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="filter-order">Order</label>
+      <select id="filter-order" name="order">
+        <option value="">Default</option>
+        <option value="asc" <%= filters.order === "asc" ? "selected" : "" %>>Ascending</option>
+        <option value="desc" <%= filters.order === "desc" ? "selected" : "" %>>Descending</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="filter-limit">Per page</label>
+      <select id="filter-limit" name="limit">
+        <% for (const size of [6, 12, 24]) { %>
+          <option value="<%= size %>" <%= Number(filters.limit) === size ? "selected" : "" %>><%= size %></option>
+        <% } %>
+      </select>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">Apply Filters</button>
+    <a class="btn btn-secondary" href="/tracks">Reset</a>
+  </div>
+</form>
+
+<% if (tracks.length === 0) { %>
+  <section class="card empty-state">
+    <h2>No tracks found</h2>
+    <p class="muted">Try adjusting your search or filter criteria, or add a new track to the catalog.</p>
+    <div class="actions">
+      <a class="btn btn-secondary" href="/tracks">Clear Filters</a>
+      <a class="btn btn-primary" href="/tracks/new">+ Add Track</a>
+    </div>
+  </section>
+<% } else { %>
+  <div class="card table-wrapper">
+    <table class="tracks-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Artist</th>
+          <th>Album</th>
+          <th>Genre</th>
+          <th>Duration</th>
+          <th>BPM</th>
+          <th>Year</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const track of tracks) { %>
+          <tr>
+            <td data-label="Title">
+              <a class="track-title-link" href="/tracks/<%= track.id %>"><%= track.title %></a>
+            </td>
+            <td data-label="Artist"><%= track.artist %></td>
+            <td data-label="Album"><%= track.album %></td>
+            <td data-label="Genre"><span class="badge"><%= track.genre %></span></td>
+            <td data-label="Duration"><%= formatDuration(track.durationSec) %> (<%= track.durationSec %>s)</td>
+            <td data-label="BPM"><%= track.bpm !== null ? track.bpm : "—" %></td>
+            <td data-label="Year"><%= track.releaseYear %></td>
+            <td data-label="Actions" class="row-actions">
+              <a href="/tracks/<%= track.id %>">View</a>
+              <a href="/tracks/<%= track.id %>/edit">Edit</a>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="pagination" aria-label="Tracks pagination">
+    <% if (pagination.hasPrev) { %>
+      <a class="btn btn-secondary" href="<%= buildPageUrl(pagination.page - 1) %>">← Previous</a>
+    <% } else { %>
+      <span class="btn btn-disabled" aria-disabled="true">← Previous</span>
+    <% } %>
+
+    <span class="pagination-info">
+      Page <%= pagination.page %> of <%= pagination.totalPages %> (<%= pagination.totalItems %> total)
+    </span>
+
+    <% if (pagination.hasNext) { %>
+      <a class="btn btn-secondary" href="<%= buildPageUrl(pagination.page + 1) %>">Next →</a>
+    <% } else { %>
+      <span class="btn btn-disabled" aria-disabled="true">Next →</span>
+    <% } %>
+  </nav>
+<% } %>
+
+<%- include("../partials/footer") %>
