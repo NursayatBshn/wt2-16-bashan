@@ -1,0 +1,65 @@
+<%- include("../partials/header") %>
+
+<section class="page-head">
+  <div>
+    <span class="badge"><%= track.genre %></span>
+    <h1><%= track.title %></h1>
+    <p class="subtitle"><%= track.artist %> — <%= track.album %></p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="/tracks">← Back to Tracks</a>
+    <a class="btn btn-primary" href="/tracks/<%= track.id %>/edit">Edit Track</a>
+  </div>
+</section>
+
+<% if (flashMessage) { %>
+  <div class="flash-box" role="status"><%= flashMessage %></div>
+<% } %>
+
+<section class="card details-card">
+  <dl class="details-list">
+    <dt>Title</dt>
+    <dd><%= track.title %></dd>
+
+    <dt>Artist</dt>
+    <dd><%= track.artist %></dd>
+
+    <dt>Album</dt>
+    <dd><%= track.album %></dd>
+
+    <dt>Genre</dt>
+    <dd><%= track.genre %></dd>
+
+    <dt>Duration</dt>
+    <dd><%= formatDuration(track.durationSec) %> (<%= track.durationSec %> seconds)</dd>
+
+    <dt>BPM</dt>
+    <dd><%= track.bpm !== null ? track.bpm : "Not specified" %></dd>
+
+    <dt>Release Year</dt>
+    <dd><%= track.releaseYear %></dd>
+
+    <dt>Track ID</dt>
+    <dd class="mono"><%= track.id %></dd>
+
+    <dt>Created At</dt>
+    <dd class="mono"><%= track.createdAt %></dd>
+
+    <dt>Updated At</dt>
+    <dd class="mono"><%= track.updatedAt %></dd>
+  </dl>
+
+  <div class="details-footer">
+    <a class="btn btn-secondary" href="/api/tracks/<%= track.id %>">View JSON</a>
+
+    <form
+      action="/tracks/<%= track.id %>/delete"
+      method="POST"
+      onsubmit="return confirm('Delete this track permanently?')"
+    >
+      <button class="btn btn-danger" type="submit">Delete Track</button>
+    </form>
+  </div>
+</section>
+
+<%- include("../partials/footer") %>

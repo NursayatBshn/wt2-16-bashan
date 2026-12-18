@@ -1,0 +1,162 @@
+<%- include("../partials/header") %>
+
+<section class="page-head">
+  <div>
+    <h1><%= isEdit ? "Edit Track" : "Add New Track" %></h1>
+    <p class="subtitle">
+      <%= isEdit ? "Update track metadata in the catalog" : "Create a new track record in the music library" %>
+    </p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="<%= isEdit && track ? `/tracks/${track.id}` : '/tracks' %>">Cancel</a>
+  </div>
+</section>
+
+<% if (formError) { %>
+  <div class="error-box" role="alert">
+    <strong>Conflict:</strong> <%= formError %>
+  </div>
+<% } %>
+
+<% if (!formError && errors && Object.keys(errors).length > 0) { %>
+  <div class="error-box" role="alert">
+    <strong>Please fix the highlighted fields:</strong>
+    <ul>
+      <% for (const msg of Object.values(errors)) { %>
+        <li><%= msg %></li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>
+
+<form
+  action="<%= isEdit && track ? `/tracks/${track.id}` : '/tracks' %>"
+  method="POST"
+  class="card form-card"
+>
+  <div class="form-field">
+    <label for="track-title">Title</label>
+    <input
+      id="track-title"
+      type="text"
+      name="title"
+      value="<%= values.title ?? '' %>"
+      minlength="1"
+      maxlength="200"
+      required
+    />
+    <% if (errors.title) { %>
+      <span class="field-error"><%= errors.title %></span>
+    <% } %>
+  </div>
+
+  <div class="form-field">
+    <label for="track-artist">Artist</label>
+    <input
+      id="track-artist"
+      type="text"
+      name="artist"
+      value="<%= values.artist ?? '' %>"
+      minlength="1"
+      maxlength="150"
+      required
+    />
+    <% if (errors.artist) { %>
+      <span class="field-error"><%= errors.artist %></span>
+    <% } %>
+  </div>
+
+  <div class="form-field">
+    <label for="track-album">Album</label>
+    <input
+      id="track-album"
+      type="text"
+      name="album"
+      value="<%= values.album ?? '' %>"
+      minlength="1"
+      maxlength="150"
+      required
+    />
+    <% if (errors.album) { %>
+      <span class="field-error"><%= errors.album %></span>
+    <% } %>
+  </div>
+
+  <div class="form-row">
+    <div class="form-field">
+      <label for="track-genre">Genre</label>
+      <select id="track-genre" name="genre" required>
+        <option value="">Select genre...</option>
+        <% for (const g of genres) { %>
+          <option value="<%= g %>" <%= values.genre === g ? "selected" : "" %>><%= g %></option>
+        <% } %>
+      </select>
+      <% if (errors.genre) { %>
+        <span class="field-error"><%= errors.genre %></span>
+      <% } %>
+    </div>
+
+    <div class="form-field">
+      <label for="track-duration">Duration (seconds, 1–3600)</label>
+      <input
+        id="track-duration"
+        type="number"
+        name="durationSec"
+        value="<%= values.durationSec ?? '' %>"
+        min="1"
+        max="3600"
+        step="1"
+        required
+      />
+      <% if (errors.durationSec) { %>
+        <span class="field-error"><%= errors.durationSec %></span>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="form-row">
+    <div class="form-field">
+      <label for="track-bpm">BPM (optional, 40–240)</label>
+      <input
+        id="track-bpm"
+        type="number"
+        name="bpm"
+        value="<%= values.bpm ?? '' %>"
+        min="40"
+        max="240"
+        step="any"
+      />
+      <% if (errors.bpm) { %>
+        <span class="field-error"><%= errors.bpm %></span>
+      <% } %>
+    </div>
+
+    <div class="form-field">
+      <label for="track-year">Release Year (1900–2027)</label>
+      <input
+        id="track-year"
+        type="number"
+        name="releaseYear"
+        value="<%= values.releaseYear ?? '' %>"
+        min="1900"
+        max="2027"
+        step="1"
+        required
+      />
+      <% if (errors.releaseYear) { %>
+        <span class="field-error"><%= errors.releaseYear %></span>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" type="submit">
+      <%= isEdit ? "Save Changes" : "Create Track" %>
+    </button>
+    <a class="btn btn-secondary" href="<%= isEdit && track ? `/tracks/${track.id}` : '/tracks' %>">
+      Cancel
+    </a>
+  </div>
+</form>
+
+<%- include("../partials/footer") %>

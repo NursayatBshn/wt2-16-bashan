@@ -1,0 +1,34 @@
+<%- include("partials/header") %>
+
+<section class="page-head">
+  <div>
+    <h1>About This Project</h1>
+    <p class="subtitle">Course Assignment 2 · Web Application Architecture with Express</p>
+  </div>
+</section>
+
+<section class="card details-card">
+  <dl class="details-list">
+    <dt>Student</dt>
+    <dd><%= student.name %></dd>
+
+    <dt>Student ID</dt>
+    <dd><%= student.id %></dd>
+
+    <dt>Variant</dt>
+    <dd>Variant <%= student.variant %></dd>
+
+    <dt>Domain</dt>
+    <dd><%= student.domain %></dd>
+
+    <dt>Course</dt>
+    <dd><%= student.course %></dd>
+  </dl>
+
+  <div class="actions">
+    <a class="btn btn-primary" href="/tracks">Go to Tracks</a>
+    <a class="btn btn-secondary" href="/calculator">Open Calculator</a>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

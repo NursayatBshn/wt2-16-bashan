@@ -1,0 +1,66 @@
+<%- include("partials/header") %>
+
+<section class="page-head">
+  <div>
+    <h1>Music Library &amp; Playlists</h1>
+    <p class="subtitle">Variant 16 · Express 5 MVC Architecture</p>
+  </div>
+  <div class="actions">
+    <a class="btn btn-primary" href="/tracks">Browse Tracks</a>
+    <a class="btn btn-secondary" href="/tracks/new">+ Add Track</a>
+  </div>
+</section>
+
+<section class="stats-grid" aria-label="Library overview">
+  <div class="card stat-card">
+    <span class="stat-label">Tracks in Catalog</span>
+    <strong class="stat-value"><%= totalTracks %></strong>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Active Genres</span>
+    <strong class="stat-value"><%= genreCount %></strong>
+  </div>
+  <div class="card stat-card">
+    <span class="stat-label">Tempo Utility</span>
+    <strong class="stat-value"><a href="/calculator">Delay Calculator →</a></strong>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Domain Overview</h2>
+  <p>
+    Manage a curated music catalog with full CRUD operations, live search, genre filtering,
+    multi-field sorting, pagination, duplicate-track protection, and the A1 Tempo &amp; Delay Calculator.
+  </p>
+  <div class="quick-links">
+    <a href="/tracks">All Tracks</a>
+    <a href="/tracks/new">Create New Track</a>
+    <a href="/calculator">Tempo &amp; Delay Calculator</a>
+    <a href="/api/tracks">JSON: /api/tracks</a>
+    <a href="/api/calculate?bpm=120&amp;timeSignature=4/4&amp;bars=8">JSON: /api/calculate</a>
+  </div>
+</section>
+
+<% if (recentTracks.length > 0) { %>
+  <section class="section-block">
+    <h2>Recently Added Tracks</h2>
+    <div class="track-cards">
+      <% for (const track of recentTracks) { %>
+        <article class="card track-card">
+          <div class="track-card-top">
+            <span class="badge"><%= track.genre %></span>
+            <span class="muted"><%= track.releaseYear %></span>
+          </div>
+          <h3><a href="/tracks/<%= track.id %>"><%= track.title %></a></h3>
+          <p class="muted"><%= track.artist %> — <%= track.album %></p>
+          <p class="track-meta">
+            <span><%= formatDuration(track.durationSec) %></span>
+            <span><%= track.bpm !== null ? `${track.bpm} BPM` : "No BPM" %></span>
+          </p>
+        </article>
+      <% } %>
+    </div>
+  </section>
+<% } %>
+
+<%- include("partials/footer") %>
