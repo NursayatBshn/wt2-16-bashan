@@ -1,6 +1,7 @@
 import { Router } from "express";
 import * as tracksController from "../controllers/tracks.controller.js";
 import * as playlistsController from "../controllers/playlists.controller.js";
+import * as reportsController from "../controllers/reports.controller.js";
 import * as calculatorController from "../controllers/calculator.controller.js";
 import { loadItem } from "../middlewares/load-item.js";
 import { validate } from "../middlewares/validate.js";
@@ -28,6 +29,7 @@ router.post(
 );
 
 router.get("/playlists", playlistsController.listJson);
+router.get("/reports/playlists", reportsController.playlistsSummaryJson);
 router.get("/calculate", calculatorController.calculateJson);
 
 export default router;
