@@ -41,14 +41,16 @@ function mapPgError(err, req) {
     return { status: 409, message };
   }
 
-  if (err.code === "23503") {
+    if (err.code === "23503" || err.code === "23001") {
     console.error("PostgreSQL foreign key violation:", {
       code: err.code,
       constraint: err.constraint,
       detail: err.detail,
     });
     const isReferencedDelete =
-      req.method === "DELETE" || /still referenced/i.test(err.detail || "");
+      err.code === "23001" ||
+      req.method === "DELETE" ||
+      /referenced/i.test(err.detail || "");
     if (isReferencedDelete) {
       return {
         status: 409,
