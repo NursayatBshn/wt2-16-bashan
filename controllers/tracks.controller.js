@@ -1,4 +1,5 @@
 import * as tracksService from "../services/tracks.service.js";
+import * as itunesClient from "../services/itunes.client.js";
 
 const FLASH_MESSAGES = {
   created: "Track created successfully.",
@@ -69,16 +70,33 @@ export async function createPage(req, res) {
   res.redirect(303, `/tracks/${created.id}?msg=created`);
 }
 
-export function showPage(req, res) {
+export async function showPage(req, res) {
+  const includeExternal = req.query.include === "external";
+  const external = includeExternal
+    ? await itunesClient.lookupTrackMetadata(req.item.title, req.item.artist)
+    : null;
+
   res.render("tracks/show", {
     title: req.item.title,
     track: req.item,
+    external,
+    includeExternal,
     flashMessage: FLASH_MESSAGES[req.query.msg] || null,
   });
 }
 
-export function showJson(req, res) {
-  res.status(200).json(req.item);
+export async function showJson(req, res) {
+  if (req.query.include === "external") {
+    const external = await itunesClient.lookupTrackMetadata(
+      req.item.title,
+      req.item.artist,
+    );
+    return res.status(200).json({
+      ...req.item,
+      external,
+    });
+  }
+  return res.status(200).json(req.item);
 }
 
 export function editForm(req, res) {

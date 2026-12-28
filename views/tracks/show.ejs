@@ -47,10 +47,37 @@
 
     <dt>Updated At</dt>
     <dd class="mono"><%= track.updatedAt %></dd>
+    <dt>Playlists</dt>
+    <dd>
+      <% if (track.playlists && track.playlists.length > 0) { %>
+        <%= track.playlists.map((p) => `${p.name} (#${p.position})`).join(", ") %>
+      <% } else { %>
+        Not in any playlist
+      <% } %>
+    </dd>
   </dl>
+
+  <% if (typeof external !== "undefined" && external) { %>
+    <section class="card" style="margin-top: 1rem;">
+      <h3>iTunes Metadata (External Enrichment)</h3>
+      <% if (external.artworkUrl) { %>
+        <img src="<%= external.artworkUrl %>" alt="Album artwork for <%= track.title %>" style="width: 120px; height: 120px; border-radius: 8px; display: block; margin-bottom: 0.75rem;" />
+      <% } %>
+      <p><strong>iTunes Match:</strong> <%= external.title %> — <%= external.artist %> (<%= external.album || "Unknown album" %>)</p>
+      <% if (external.durationFormatted) { %>
+        <p><strong>Duration (computed):</strong> <%= external.durationFormatted %> (<%= external.durationSec %>s)</p>
+      <% } %>
+      <% if (external.previewUrl) { %>
+        <audio controls src="<%= external.previewUrl %>" style="margin-top: 0.5rem; width: 100%;"></audio>
+      <% } %>
+    </section>
+  <% } else if (typeof includeExternal !== "undefined" && includeExternal) { %>
+    <p class="subtitle" style="margin-top: 1rem;">No external iTunes metadata found for this track.</p>
+  <% } %>
 
   <div class="details-footer">
     <a class="btn btn-secondary" href="/api/tracks/<%= track.id %>">View JSON</a>
+    <a class="btn btn-secondary" href="/tracks/<%= track.id %>?include=external">Load iTunes Preview</a>
 
     <form
       action="/tracks/<%= track.id %>/delete"
