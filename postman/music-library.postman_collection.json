@@ -1,0 +1,721 @@
+{
+  "info": {
+    "name": "WT2 Variant 16 \u2014 Music Library & Playlists (A3)",
+    "description": "Assignment 3 Postman collection for Nursayat Bashan (253646), Variant 16. Run `npm run db:setup` before executing the full collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "createdTrackId",
+      "value": ""
+    },
+    {
+      "key": "seededTrackInPlaylistsId",
+      "value": "a1b2c3d4-1111-4000-8000-000000000001"
+    },
+    {
+      "key": "seededTrackDaftPunkId",
+      "value": "a1b2c3d4-3333-4000-8000-000000000003"
+    },
+    {
+      "key": "seededUnreferencedTrackId",
+      "value": "a1b2c3d4-aaaa-4000-8000-000000000010"
+    },
+    {
+      "key": "seededEmptyPlaylistId",
+      "value": "b1b2c3d4-5555-4000-8000-000000000005"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Tracks CRUD & Playlists",
+      "item": [
+        {
+          "name": "GET /api/tracks (list with search, filter, sort, pagination)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has data array and meta object', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('data').that.is.an('array');",
+                  "  pm.expect(json).to.have.property('meta').that.is.an('object');",
+                  "  pm.expect(json.meta).to.include.all.keys('page', 'limit', 'total');",
+                  "  pm.expect(json.meta.limit).to.be.at.most(50);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks?genre=Electronic&sort=bpm&order=asc&page=1&limit=5",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST /api/tracks (create track and save createdTrackId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 and Location header is present', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  pm.response.to.have.header('Location');",
+                  "});",
+                  "pm.test('Created track has valid shape and saves id to collection variable', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.include.all.keys('id', 'title', 'artist', 'album', 'durationSec', 'genre', 'releaseYear');",
+                  "  pm.expect(pm.response.headers.get('Location')).to.eql('/api/tracks/' + json.id);",
+                  "  pm.collectionVariables.set('createdTrackId', json.id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Synthwave\",\n  \"artist\": \"Nursayat Bashan\",\n  \"album\": \"API Testing Sessions\",\n  \"durationSec\": 215,\n  \"genre\": \"Electronic\",\n  \"bpm\": 122,\n  \"releaseYear\": 2026\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "GET /api/tracks/:id (get created track using saved variable)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response matches created track and includes playlists array', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.id).to.eql(pm.collectionVariables.get('createdTrackId'));",
+                  "  pm.expect(json).to.have.property('playlists').that.is.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks/{{createdTrackId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /api/tracks/:id (seeded track with related playlists via single JOIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Track includes related playlists from LEFT JOIN', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.playlists).to.be.an('array').with.lengthOf.at.least(2);",
+                  "  pm.expect(json.playlists[0]).to.include.all.keys('id', 'name', 'position');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks/{{seededTrackInPlaylistsId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "PUT /api/tracks/:id (update created track)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Track fields are updated', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.title).to.eql('Postman Synthwave (Extended)');",
+                  "  pm.expect(json.durationSec).to.eql(280);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks/{{createdTrackId}}",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman Synthwave (Extended)\",\n  \"artist\": \"Nursayat Bashan\",\n  \"album\": \"API Testing Sessions\",\n  \"durationSec\": 280,\n  \"genre\": \"Electronic\",\n  \"bpm\": 126,\n  \"releaseYear\": 2026\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/tracks/:id (delete created unreferenced track)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204 No Content', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test('Response body is empty', function () {",
+                  "  pm.expect(pm.response.text()).to.eql('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks/{{createdTrackId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /api/tracks/:id/playlists (list playlists containing track)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns array of playlists with position', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.be.an('array').with.lengthOf.at.least(1);",
+                  "  pm.expect(json[0]).to.include.all.keys('id', 'name', 'position', 'tracksCount');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks/{{seededTrackInPlaylistsId}}/playlists",
+            "description": ""
+          }
+        },
+        {
+          "name": "POST /api/tracks/:id/playlists (R6 two-table transaction)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Link created and playlist tracksCount incremented atomically', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.include.all.keys('id', 'trackId', 'playlistId', 'position', 'playlist');",
+                  "  pm.expect(json.playlist.tracksCount).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks/{{seededUnreferencedTrackId}}/playlists",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"playlistId\": \"{{seededEmptyPlaylistId}}\",\n  \"position\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Reports & External API (iTunes)",
+      "item": [
+        {
+          "name": "GET /api/reports/playlists (R7 JOIN + GROUP BY + SUM report)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Report returns aggregated playlist durations and counts', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data).to.be.an('array').with.lengthOf.at.least(1);",
+                  "  pm.expect(json.data[0]).to.include.all.keys('id', 'name', 'trackCount', 'totalDurationSec', 'totalDurationFormatted', 'avgBpm');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/reports/playlists?from=2026-09-20&to=2026-09-25",
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /api/external/itunes (first call - MISS or cached)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Returns <= 10 cleaned fields with computed durationSec and cache meta', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.data).to.be.an('array').with.lengthOf.at.least(1);",
+                  "  const song = json.data[0];",
+                  "  pm.expect(Object.keys(song).length).to.be.at.most(10);",
+                  "  pm.expect(song).to.include.all.keys('itunesTrackId', 'title', 'artist', 'durationSec', 'durationFormatted', 'artworkUrl');",
+                  "  pm.expect(json.meta).to.have.property('cached');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/external/itunes?q=Daft+Punk&limit=3",
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /api/external/itunes (second call - cache HIT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 and served from cache', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.headers.get('X-Cache')).to.eql('HIT');",
+                  "});",
+                  "pm.test('Response meta confirms cached: true', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.meta.cached).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/external/itunes?q=Daft+Punk&limit=3",
+            "description": ""
+          }
+        },
+        {
+          "name": "GET /api/tracks/:id?include=external (R8 enrichment on read)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Track response includes external iTunes metadata', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json).to.have.property('external');",
+                  "  pm.expect(json.external).to.be.an('object');",
+                  "  pm.expect(json.external).to.have.property('artworkUrl');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks/{{seededTrackDaftPunkId}}?include=external",
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Negative Tests (>= 6 required by R9)",
+      "item": [
+        {
+          "name": "400 Validation Error (POST /api/tracks with invalid fields)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Returns ValidationError with field details', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('ValidationError');",
+                  "  pm.expect(json.details).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"artist\": \"Test Artist\",\n  \"album\": \"Test Album\",\n  \"durationSec\": -5,\n  \"genre\": \"InvalidGenre\",\n  \"bpm\": 500,\n  \"releaseYear\": 1800\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "400 Bad UUID (GET /api/tracks/not-a-valid-uuid -> Postgres 22P02)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Returns safe ValidationError without leaking raw DB message', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('ValidationError');",
+                  "  pm.expect(json.message).to.not.include('22P02');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks/not-a-valid-uuid",
+            "description": ""
+          }
+        },
+        {
+          "name": "404 Not Found (GET /api/tracks with non-existent UUID)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test('Returns NotFound JSON payload', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('NotFound');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks/00000000-0000-4000-8000-000000000000",
+            "description": ""
+          }
+        },
+        {
+          "name": "409 Conflict Duplicate (POST /api/tracks existing title+artist+album -> 23505)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Returns ConflictError JSON payload', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('ConflictError');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks",
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Midnight Coding Session\",\n  \"artist\": \"Nursayat Bashan (253646)\",\n  \"album\": \"WT2 Variant 16 Sessions\",\n  \"durationSec\": 214,\n  \"genre\": \"Electronic\",\n  \"bpm\": 120,\n  \"releaseYear\": 2026\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "409 Conflict Referenced Delete (DELETE /api/tracks in playlist -> ON DELETE RESTRICT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 409', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test('Returns ConflictError because track is referenced in playlist_tracks', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('ConflictError');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tracks/{{seededTrackInPlaylistsId}}",
+            "description": ""
+          }
+        },
+        {
+          "name": "400 Invalid External Query (GET /api/external/itunes?q=)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 400 before calling external API', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('Returns ValidationError', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(json.error).to.eql('ValidationError');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/external/itunes?q=",
+            "description": ""
+          }
+        },
+        {
+          "name": "502 or 504 External API Failure (run with wrong ITUNES_API_BASE_URL in .env)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 502 Bad Gateway or 504 Gateway Timeout', function () {",
+                  "  pm.expect([502, 504]).to.include(pm.response.code);",
+                  "});",
+                  "pm.test('Returns structured error JSON', function () {",
+                  "  const json = pm.response.json();",
+                  "  pm.expect(['BadGateway', 'GatewayTimeout']).to.include(json.error);",
+                  "  pm.expect(json).to.have.property('message');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/external/itunes?q=upstream-error-test",
+            "description": "To verify 502/504 in Postman: set ITUNES_API_BASE_URL=http://127.0.0.1:59999 (for 502) or ITUNES_API_TIMEOUT_MS=1 (for 504) in .env, restart the server, and send this request."
+          }
+        }
+      ]
+    }
+  ]
+}

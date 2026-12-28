@@ -1,92 +1,186 @@
-import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
-import path from "node:path";
+import { pool } from "../db/pool.js";
 
-let writeQueue = Promise.resolve();
+const SORT_COLUMN_MAP = {
+  title: "t.title",
+  artist: "t.artist",
+  durationSec: "t.duration_sec",
+  releaseYear: "t.release_year",
+  bpm: "t.bpm",
+  createdAt: "t.created_at",
+};
 
-function getDataFilePath() {
-  return process.env.TRACKS_DATA_FILE || path.resolve("data", "tracks.json");
+function mapTrackRow(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    artist: row.artist,
+    album: row.album,
+    durationSec: row.duration_sec,
+    genre: row.genre,
+    bpm: row.bpm === null ? null : Number(row.bpm),
+    releaseYear: row.release_year,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
 }
 
-async function readTracksFile() {
-  const filePath = getDataFilePath();
-  try {
-    const raw = await readFile(filePath, "utf-8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (err) {
-    if (err.code === "ENOENT") {
-      return [];
-    }
-    throw err;
+export async function findAll({
+  q = "",
+  genre = "",
+  sort = "createdAt",
+  order = "desc",
+  page = 1,
+  limit = 20,
+} = {}) {
+  const conditions = [];
+  const params = [];
+
+  if (q) {
+    params.push(`%${q}%`);
+    const idx = params.length;
+    conditions.push(
+      `(t.title ILIKE $${idx} OR t.artist ILIKE $${idx} OR t.album ILIKE $${idx})`,
+    );
   }
-}
 
-function enqueueWrite(task) {
-  const next = writeQueue.then(async () => {
-    const filePath = getDataFilePath();
-    await mkdir(path.dirname(filePath), { recursive: true });
-    return task(filePath);
-  });
-  writeQueue = next.catch(() => {});
-  return next;
-}
+  if (genre) {
+    params.push(genre);
+    conditions.push(`t.genre = $${params.length}`);
+  }
 
-export async function findAll() {
-  return readTracksFile();
+  const whereClause =
+    conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+
+  // Белый список колонок для ORDER BY (защита от SQL-инъекций)
+  const sortColumn = SORT_COLUMN_MAP[sort] || "t.created_at";
+  const sortDir = order === "asc" ? "ASC" : "DESC";
+
+  const countSql = `SELECT COUNT(*)::int AS total FROM tracks t ${whereClause}`;
+
+  const offset = (page - 1) * limit;
+  const dataParams = [...params, limit, offset];
+  const limitIdx = params.length + 1;
+  const offsetIdx = params.length + 2;
+
+  const dataSql = `
+    SELECT
+      t.id, t.title, t.artist, t.album, t.duration_sec,
+      t.genre, t.bpm, t.release_year, t.created_at, t.updated_at
+    FROM tracks t
+    ${whereClause}
+    ORDER BY ${sortColumn} ${sortDir} NULLS LAST, t.id ASC
+    LIMIT $${limitIdx} OFFSET $${offsetIdx}
+  `;
+
+  const [countResult, dataResult] = await Promise.all([
+    pool.query(countSql, params),
+    pool.query(dataSql, dataParams),
+  ]);
+
+  return {
+    items: dataResult.rows.map(mapTrackRow),
+    totalItems: countResult.rows[0].total,
+  };
 }
 
 export async function findById(id) {
-  const tracks = await readTracksFile();
-  return tracks.find((track) => track.id === id) ?? null;
+  // Один LEFT JOIN запрос: получаем трек и все плейлисты, в которых он состоит
+  const sql = `
+    SELECT
+      t.id, t.title, t.artist, t.album, t.duration_sec,
+      t.genre, t.bpm, t.release_year, t.created_at, t.updated_at,
+      p.id AS playlist_id,
+      p.name AS playlist_name,
+      p.is_public AS playlist_is_public,
+      pt.position AS playlist_position
+    FROM tracks t
+    LEFT JOIN playlist_tracks pt ON pt.track_id = t.id
+    LEFT JOIN playlists p ON p.id = pt.playlist_id
+    WHERE t.id = $1
+    ORDER BY p.name ASC, pt.position ASC
+  `;
+
+  const result = await pool.query(sql, [id]);
+  if (result.rows.length === 0) {
+    return null;
+  }
+
+  const track = mapTrackRow(result.rows[0]);
+  track.playlists = result.rows
+    .filter((row) => row.playlist_id !== null)
+    .map((row) => ({
+      id: row.playlist_id,
+      name: row.playlist_name,
+      isPublic: row.playlist_is_public,
+      position: row.playlist_position,
+    }));
+
+  return track;
 }
 
-export function create(trackData) {
-  return enqueueWrite(async (filePath) => {
-    const tracks = await readTracksFile();
-    const now = new Date().toISOString();
-    const newTrack = {
-      id: randomUUID(),
-      ...trackData,
-      createdAt: now,
-      updatedAt: now,
-    };
-    tracks.push(newTrack);
-    await writeFile(filePath, JSON.stringify(tracks, null, 2), "utf-8");
-    return newTrack;
-  });
+export async function create(trackData) {
+  const sql = `
+    INSERT INTO tracks (title, artist, album, duration_sec, genre, bpm, release_year)
+    VALUES ($1, $2, $3, $4, $5, $6, $7)
+    RETURNING
+      id, title, artist, album, duration_sec,
+      genre, bpm, release_year, created_at, updated_at
+  `;
+
+  const params = [
+    trackData.title,
+    trackData.artist,
+    trackData.album,
+    trackData.durationSec,
+    trackData.genre,
+    trackData.bpm ?? null,
+    trackData.releaseYear,
+  ];
+
+  const result = await pool.query(sql, params);
+  return mapTrackRow(result.rows[0]);
 }
 
-export function update(id, trackData) {
-  return enqueueWrite(async (filePath) => {
-    const tracks = await readTracksFile();
-    const index = tracks.findIndex((track) => track.id === id);
-    if (index === -1) {
-      return null;
-    }
-    const existing = tracks[index];
-    const updatedTrack = {
-      ...existing,
-      ...trackData,
-      id: existing.id,
-      createdAt: existing.createdAt,
-      updatedAt: new Date().toISOString(),
-    };
-    tracks[index] = updatedTrack;
-    await writeFile(filePath, JSON.stringify(tracks, null, 2), "utf-8");
-    return updatedTrack;
-  });
+export async function update(id, trackData) {
+  const sql = `
+    UPDATE tracks
+    SET
+      title = $1,
+      artist = $2,
+      album = $3,
+      duration_sec = $4,
+      genre = $5,
+      bpm = $6,
+      release_year = $7,
+      updated_at = now()
+    WHERE id = $8
+    RETURNING
+      id, title, artist, album, duration_sec,
+      genre, bpm, release_year, created_at, updated_at
+  `;
+
+  const params = [
+    trackData.title,
+    trackData.artist,
+    trackData.album,
+    trackData.durationSec,
+    trackData.genre,
+    trackData.bpm ?? null,
+    trackData.releaseYear,
+    id,
+  ];
+
+  const result = await pool.query(sql, params);
+  if (result.rows.length === 0) {
+    return null;
+  }
+  return mapTrackRow(result.rows[0]);
 }
 
-export function remove(id) {
-  return enqueueWrite(async (filePath) => {
-    const tracks = await readTracksFile();
-    const index = tracks.findIndex((track) => track.id === id);
-    if (index === -1) {
-      return false;
-    }
-    tracks.splice(index, 1);
-    await writeFile(filePath, JSON.stringify(tracks, null, 2), "utf-8");
-    return true;
-  });
+export async function remove(id) {
+  const result = await pool.query(
+    "DELETE FROM tracks WHERE id = $1 RETURNING id",
+    [id],
+  );
+  return result.rowCount > 0;
 }
